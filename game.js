@@ -268,7 +268,9 @@ $('fs').onclick = async () => { try { document.fullscreenElement ? await documen
 document.addEventListener('fullscreenchange', () => ($('fs').textContent = document.fullscreenElement ? 'Turn off' : 'Turn on'));
 $('share').onclick = (e) => { $('words').textContent = last.words; $('copy').textContent = 'Copy text'; $('save').hidden = !downloads; sheet('sharing', e.currentTarget); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(last.words); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Select the text above'; } };
-let downloads = null; Promise.resolve(window.claude?.use?.('downloads')).then((d) => { downloads = d || null; $('save').hidden = !downloads; }).catch(() => {});
+let downloads = null; Promise.resolve(window.claude?.use?.('downloads')).then((d) => { if (window.claude) downloads = d || null; $('save').hidden = !downloads; }).catch(() => {});
+// On an ordinary website the browser saves the file itself. Inside Claude, the page has to ask Claude to do it.
+if (!window.claude) downloads = { async save({ filename, data }) { const a = document.createElement('a'), url = URL.createObjectURL(data); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); } };
 $('save').onclick = () => last.pic.toBlob(async (b) => { try { await downloads.save({ filename: 'span-canyon-1.png', data: b }); $('save').textContent = 'Saved'; } catch { $('save').textContent = 'Not saved'; } setTimeout(() => ($('save').textContent = 'Save picture'), 2200); }, 'image/png');
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (sheetOpen()) sheet(null); else if (S.mode === 'test') $('stop').click(); else if (S.from) { S.from = null; idleHint(); } else if (S.mode === 'build') sheet('settings', $('home')); return; }
