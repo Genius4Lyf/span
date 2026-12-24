@@ -9,7 +9,7 @@ export function wake() {
       tune = ac.createGain(); tune.gain.value = musicOn ? 0.5 : 0; tune.connect(lim);
       // a canyon-sized echo, made from fading noise
       wet = ac.createConvolver(); const ir = ac.createBuffer(2, ac.sampleRate * 3.4, ac.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 3.2); } wet.buffer = ir; const wg = ac.createGain(); wg.gain.value = 0.55; wet.connect(wg).connect(tune); const wo = ac.createGain(); wo.gain.value = 0.35; wo.connect(wet); out.send = wo; out.connect(wo);
-      setInterval(score, 90);
+      setInterval(score, 90); setTimeout(() => weather(wantStorm), 0);
       noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     ac.resume().catch(() => {});
@@ -33,6 +33,7 @@ export const play = {
   across() { tone('triangle', 330, 332, 0.2, 0.01, 0.18); tone('triangle', 440, 442, 0.2, 0.01, 0.28, 0.1); },
   win() { [349, 440, 523, 698, 880].forEach((f, i) => { tone('triangle', f, f, 0.2, 0.012, 1.4, i * 0.10); tone('sawtooth', f / 2, f / 2, 0.035, 0.05, 1.6, i * 0.10); }); },
   boom() { hiss('lowpass', 1800, 50, 1.4, 0.006, 2.6, 0.5); tone('sine', 62, 22, 1.2, 0.006, 1.8); },
+  thunder() { hiss('lowpass', 420, 60, 1.1, 0.05, 3.4, 0.4); tone('sine', 52, 26, 0.6, 0.08, 2.2); },
   hover() { tone('sine', 1500, 1450, 0.03, 0.003, 0.05); }, click() { tone('triangle', 520, 380, 0.14, 0.003, 0.09); hiss('highpass', 3000, 2000, 0.05, 0.002, 0.03); },
   start() { tone('sine', 70, 36, 0.8, 0.01, 1.4); hiss('bandpass', 400, 2400, 0.16, 0.5, 0.9, 0.7); },
 };
@@ -70,3 +71,11 @@ function score() {
   }
 }
 const hash = (n) => { const v = Math.sin(n * 91.7) * 4373.5; return v - Math.floor(v); };
+
+/* rain and wind, looped quietly under the storm stage */
+let storm = null, wantStorm = false;
+export function weather(v) {
+  wantStorm = v; if (!ac) return; if (!v) { if (storm) { storm.gain.setTargetAtTime(0.0001, ac.currentTime, 0.4); const s = storm; storm = null; setTimeout(() => s.disconnect(), 2500); } return; }
+  if (storm) return; storm = ac.createGain(); storm.gain.value = 0.0001; storm.gain.setTargetAtTime(0.5, ac.currentTime, 1); storm.connect(out);
+  for (const [type, f, q, g] of [['highpass', 2600, 0.4, 0.05], ['bandpass', 420, 0.8, 0.22]]) { const n = ac.createBufferSource(), l = ac.createBiquadFilter(), k = ac.createGain(); n.buffer = noise; n.loop = true; l.type = type; l.frequency.value = f; l.Q.value = q; k.gain.value = g; if (type === 'bandpass') { const o = ac.createOscillator(), d = ac.createGain(); o.frequency.value = 0.17; d.gain.value = 180; o.connect(d).connect(l.frequency); o.start(); } n.connect(l).connect(k).connect(storm); n.start(); }
+}

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Span bridge game</title>
-<meta name="claude:search" content="Span is a cinematic 3D bridge-building game set in a red rock canyon at golden hour. The player draws timber, steel and cable between dots, then sends three trucks across and tries to spend as little as possible. It has a title screen, film-style camera cuts, river reflections, slow-motion collapses, a live strain meter and a soundtrack. Similar to Poly Bridge or Bridge Constructor, made for phone and desktop.">
-<meta name="description" content="Three trucks need to cross and the road has nothing under it. Build the cheapest bridge that holds. Free, in your browser, on phone or computer.">
+<meta name="claude:search" content="Span is a cinematic 3D bridge-building game set in a red rock canyon at golden hour. The player draws timber, steel and cable between dots, then sends three trucks across and tries to spend as little as possible. It has five stages with their own weather and light, a guided first bridge, film-style camera cuts, river reflections, slow-motion collapses, a live strain meter and a soundtrack. Similar to Poly Bridge or Bridge Constructor, made for phone and desktop.">
+<meta name="description" content="Three trucks need to cross and the road has nothing under it. Build the cheapest bridge that holds, across five canyons. Free, in your browser, on phone or computer.">
 <!-- Link previews need full addresses. Change these if the game moves to another domain. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Span">
@@ -70,7 +70,7 @@ claude-share{--claude-color:#f6f1e7;--claude-background:#160d0ab8;--claude-radiu
   <div id="corner"><claude-share></claude-share></div>
   <h1><svg class="logo" role="img" aria-label="Span"><use href="#mark"/></svg></h1>
   <p class="say">Three trucks need to cross. The road has nothing under it. Build the cheapest bridge that holds.</p>
-  <div id="menu"><button class="go" id="play">Start building</button><div class="row"><button class="alt" id="mHow">How to play</button><button class="alt" id="mSet">Settings</button></div></div>
+  <div id="menu"><button class="go" id="play">Start building</button><div class="row"><button class="alt" id="mStages">Stages</button><button class="alt" id="mHow">How to play</button><button class="alt" id="mSet">Settings</button></div></div>
   <p id="mine"></p>
 </section>
 
@@ -80,9 +80,9 @@ claude-share{--claude-color:#f6f1e7;--claude-background:#160d0ab8;--claude-radiu
 #hud::before,#hud::after{content:"";position:absolute;left:0;right:0;z-index:-1}#hud::before{top:0;height:150px;background:linear-gradient(#160d0a99,transparent)}#hud::after{bottom:0;height:230px;background:linear-gradient(transparent,#160d0acc)}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
 .here{display:flex;gap:14px;align-items:flex-start}
-.sq{width:46px;height:46px;background:var(--glass);display:grid;place-items:center;flex:none;transition:background .15s}.sq:hover{background:#3a2119e0}.sq svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square}
+.sq{width:46px;height:46px;background:var(--glass);display:grid;place-items:center;flex:none;transition:background .15s}.sq:hover{background:#3a2119e0}#help{font:700 26px/1 var(--head)}.sq svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square}
 body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top:calc(7.5vh + 14px)}body[data-mode=test] #convoy{margin:0}body[data-mode=test] #convoy img{height:36px}
-.here h2{font-size:clamp(28px,3vw,40px);line-height:.95}
+.here h2{white-space:nowrap;font-size:clamp(28px,3vw,40px);line-height:.95}
 #convoy{display:flex;gap:clamp(8px,1.4vw,20px);list-style:none;margin-top:7px;align-items:flex-end}
 #convoy li{text-shadow:0 1px 6px #160d0a;display:grid;white-space:nowrap;gap:1px;font:600 15px/1.1 var(--head);color:var(--soft);transition:opacity .3s,color .3s}#convoy img{display:block;height:27px;width:auto}
 #convoy li[data-s=across]{color:#fff}#convoy li[data-s=across]::after{content:"Across";font-weight:700;color:#fff}#convoy li[data-s=lost]{color:#ff9a7c}#convoy li[data-s=lost] img{transform:rotate(24deg) translateY(5px);transition:transform .5s;filter:grayscale(.6)}#convoy li[data-s=lost]::after{content:"Lost"}
@@ -90,9 +90,11 @@ body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top
 #cost{display:block;font:800 clamp(38px,5vw,64px)/.85 var(--head);font-variant-numeric:tabular-nums}
 #fund{height:4px;background:#ffffff33;margin:9px 0 5px;min-width:130px}#fund i{display:block;height:100%;background:#fff;transform-origin:100% 0;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .2s}
 #money.over #cost{color:#ff8a66}#money.over #fund i{background:var(--hot)}
-#limit{font-weight:600;font-size:15px;color:var(--soft)}
+#limit,#bestNow{font-weight:600;font-size:15px;color:var(--soft)}
 #pop{position:absolute;right:var(--r);top:calc(var(--t) + clamp(64px,7.6vw,92px));font:700 24px/1 var(--head);opacity:0}#pop.up{animation:pop 1.1s both}@keyframes pop{0%{opacity:0;transform:translateY(10px)}18%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 #hint{align-self:center;margin:auto 0 12px;padding:9px 18px;background:var(--glass);font-weight:600;text-align:center;max-width:min(92vw,40em)}#hint.bad{background:var(--hot);color:#fff}#hint:empty{visibility:hidden}
+#skip{position:absolute;right:var(--r);bottom:calc(var(--b) + 106px);min-height:40px;font-size:18px;padding-inline:14px}
+.cue{animation:cue 1.1s infinite;position:relative;z-index:1}@keyframes cue{50%{box-shadow:0 0 0 5px #fff}}#go.cue{animation-name:cueGo}@keyframes cueGo{50%{background:#ff7a4d}}
 #dock{display:flex;gap:10px;align-items:stretch;justify-content:center}
 #mats{display:grid;grid-template-columns:repeat(4,minmax(0,136px));gap:6px}
 #mats button{position:relative;background:var(--glass);padding:8px 12px 9px;display:grid;align-content:end;min-height:92px;transition:background .15s,transform .2s cubic-bezier(.2,.9,.2,1.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -102,15 +104,18 @@ body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top
 #acts{display:grid;gap:6px;grid-template-columns:repeat(3,auto)}#acts .alt{padding-inline:16px;min-height:92px;font-size:19px}
 #go{min-width:176px}
 @media(max-width:900px){#dock{flex-wrap:wrap;gap:6px}#mats{width:100%;grid-template-columns:repeat(4,minmax(0,1fr))}#mats button{min-height:84px;padding:6px 8px 7px}#mats small{font-size:13px}#mats b{font-size:19px}#acts{flex:1;grid-template-columns:repeat(3,minmax(0,1fr))}#acts .alt{min-height:54px;padding:0;text-align:center}#go{min-height:54px;min-width:128px;padding:0 16px;font-size:22px}}
-@media(max-width:560px){#fund{min-width:92px}.here h2{font-size:26px}#convoy{gap:9px}#convoy img{height:17px}.here{gap:10px}#convoy li{font-size:14px}#hint{margin-bottom:8px;font-size:15px}}
+@media(max-width:900px){#skip{position:static;align-self:flex-end;margin:auto 0 8px}#skip:not([hidden])+#hint{margin-top:0}}
+@media(max-height:480px){#skip{position:absolute;bottom:auto;top:66px;right:var(--r)}}
+@media(max-width:560px){#bestNow{display:none}body[data-mode=build] #convoy{position:absolute;left:var(--l);top:calc(var(--t) + 56px);margin:0}.here h2{padding-top:10px}#fund{min-width:92px}.here h2{font-size:26px}#convoy{gap:9px}#convoy img{height:17px}.here{gap:10px}#convoy li{font-size:14px}#hint{margin-bottom:8px;font-size:15px}}
 @media(max-height:480px){#dock{flex-wrap:nowrap}#mats{width:auto;grid-template-columns:repeat(4,minmax(0,104px))}#mats button,#acts .alt,#go{min-height:52px}#mats img,#mats svg{display:none}#acts{flex:none}#acts .alt{padding:0 12px}#hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);margin:0;padding:4px 12px;font-size:14px;max-width:46vw}body[data-mode=build] #convoy{display:none}#dock{margin-top:auto}#hud{padding-block:10px}#go{min-width:112px;font-size:20px;padding:0 14px}}
 </style>
 <div id="hud" hidden>
   <div class="top">
-    <div class="here"><button class="sq" id="home" aria-label="Back to title"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><div><h2 id="where">The Narrows</h2><ol id="convoy"></ol></div></div>
-    <div id="money"><span id="cost">$0</span><div id="fund"><i></i></div><span id="limit"></span></div>
+    <div class="here"><button class="sq" id="home" aria-label="Back to title"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><button class="sq" id="help" aria-label="How to play">?</button><div><h2 id="where">The Narrows</h2><ol id="convoy"></ol></div></div>
+    <div id="money"><span id="cost">$0</span><div id="fund"><i></i></div><span id="limit"></span><span id="bestNow"></span></div>
   </div>
   <span id="pop" aria-hidden="true"></span>
+  <button class="alt" id="skip" hidden>Skip guide</button>
   <p id="hint" role="status"></p>
   <div id="dock">
     <div id="mats" role="group" aria-label="Materials">
@@ -130,13 +135,14 @@ body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top
 #gauge{width:min(420px,56vw)}#gauge div{display:flex;align-items:baseline;gap:12px}
 #load{font:800 clamp(56px,8vw,104px)/.8 var(--head);font-variant-numeric:tabular-nums;transition:color .2s}#gauge span+span{font-weight:600;color:var(--soft)}
 #gauge #cells{display:flex;align-items:stretch;gap:3px;margin-top:14px;height:12px}#cells i{flex:1;background:#ffffff30;transition:background .12s}#cells i.on{background:#fff}#cells i.on.hi{background:#ff8a4a}#cells i.on.max{background:var(--hot)}
+#gauge #windRow{align-items:center;gap:10px;margin-top:10px}#windRow b{font:700 20px/1 var(--head)}#windRow p{flex:1;height:5px;background:#ffffff30}#windRow i{display:block;height:100%;background:#9fd4ff;transform-origin:0 0;transform:scaleX(0);transition:transform .1s}
 #live.hot #load{color:#ff8a66}
 .ctl{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:700px){#live{flex-direction:column;align-items:stretch;justify-content:flex-end}#gauge{width:100%}.ctl{justify-content:stretch}.ctl .alt{flex:1;text-align:center;padding-inline:8px}}
 @media(max-height:480px){#load{font-size:48px}#cells{margin-top:8px}#live{padding-bottom:calc(7.5vh + 8px)}}
 </style>
 <div id="live" hidden>
-  <div id="gauge"><div><span id="load">0%</span><span id="loadText">of breaking strength</span></div><div id="cells" aria-hidden="true"></div></div>
+  <div id="gauge"><div><span id="load">0%</span><span id="loadText">of breaking strength</span></div><div id="cells" aria-hidden="true"></div><div id="windRow" hidden><b>Wind</b><p><i id="windBar"></i></p></div></div>
   <div class="ctl"><button class="alt" id="cam">Side view</button><button class="alt" id="fast" aria-pressed="false">2× speed</button><button class="alt" id="stop">Stop</button></div>
 </div>
 
@@ -154,12 +160,19 @@ body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top
   <h2 id="rTitle"></h2><p id="rText"></p>
   <div id="rCost"></div>
   <div id="rank"><b id="rName"></b><div id="pips"></div><span id="rNext"></span></div>
-  <div class="btns"><button class="go" id="again"></button><button class="alt" id="replay">Watch again</button><button class="alt" id="share">Share</button></div>
+  <div class="btns"><button class="go" id="next" hidden></button><button class="go" id="again"></button><button class="alt" id="replay">Watch again</button><button class="alt" id="share">Share</button></div>
 </section>
 
 <style>
 #card{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;pointer-events:none;padding:16px;text-shadow:0 2px 30px #160d0acc;animation:card 3s both}
 #card p{font-size:clamp(18px,2vw,24px);font-weight:600}@keyframes card{0%{opacity:0;transform:scale(1.05)}14%,72%{opacity:1;transform:none}100%{opacity:0}}
+#veil{position:fixed;inset:0;z-index:15;background:var(--ink);display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:16px;animation:veil .45s both}#veil.gone{opacity:0;transition:opacity .7s;pointer-events:none}@keyframes veil{from{opacity:0}}
+#veil p{font-size:20px;color:var(--soft);font-weight:600}#veil h2{font-size:clamp(56px,9vw,128px)}#vTrack{width:min(56vw,300px);height:3px;background:#ffffff2b;margin-top:18px}#vBar{display:block;height:100%;background:var(--hot);transform-origin:0 0;transition:transform .3s}
+#stages>div{width:min(1320px,100%)}#cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stage{position:relative;aspect-ratio:3/5;overflow:hidden;background:#2b1812;display:flex;align-items:flex-end}.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}.stage:hover:enabled img{transform:scale(1.05)}
+.stage::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 30%,#160d0af2 82%)}.stage span{position:relative;z-index:2;display:grid;gap:4px;padding:16px;width:100%}.stage b{font:800 clamp(26px,2.3vw,34px)/.98 var(--head)}.stage small{font-size:15px;line-height:1.3;color:var(--soft)}.stage em{font-style:normal;font-weight:700;font-size:15px}
+.stage:disabled{cursor:default}.stage:disabled img{filter:grayscale(1) brightness(.42)}.pips{display:flex;gap:3px}.pips u{height:5px;flex:1;background:#ffffff38}.pips .on{background:var(--hot)}
+@media(max-width:900px){#cards{grid-template-columns:minmax(0,1fr)}.stage{aspect-ratio:auto;min-height:148px}.stage::before{background:linear-gradient(75deg,#160d0ae6 20%,#160d0a55 75%)}.stage img{object-position:50% 45%}}
 .sheet{position:fixed;inset:0;z-index:10;background:#160d0ad9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);overflow:auto;display:grid;padding:var(--t) var(--r) var(--b) var(--l)}
 .sheet>div{margin:auto;width:min(860px,100%);display:grid;gap:clamp(16px,3vh,28px);animation:rise .4s both}
 .sheet h2{font-size:clamp(44px,6vw,76px)}
@@ -169,7 +182,8 @@ body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top
 #shot{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;background:#2b1812}
 #words{white-space:pre-line;background:#ffffff14;padding:14px 18px;-webkit-user-select:text;user-select:text}
 </style>
-<div id="card" hidden><h2>The Narrows</h2><p>Get all three trucks across for under $12,500</p></div>
+<div id="card" hidden><h2 id="cardName"></h2><p id="cardText"></p></div>
+<div id="veil" hidden><p id="vNum"></p><h2 id="vName"></h2><p id="vText"></p><div id="vTrack"><i id="vBar"></i></div></div>
 
 <section class="sheet" id="how" hidden tabindex="-1" aria-labelledby="hT"><div>
   <h2 id="hT">How to play</h2>
@@ -183,6 +197,12 @@ body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top
   <div class="btns"><button class="go" data-close>Got it</button></div>
 </div></section>
 
+<section class="sheet" id="stages" hidden tabindex="-1" aria-labelledby="stT"><div>
+  <h2 id="stT">Stages</h2>
+  <div id="cards"></div>
+  <div class="btns"><button class="alt" data-close>Close</button></div>
+</div></section>
+
 <section class="sheet" id="settings" hidden tabindex="-1" aria-labelledby="sT"><div>
   <h2 id="sT">Settings</h2>
   <div class="set">
@@ -192,7 +212,7 @@ body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top
     <div><b>Sound effects</b><span class="seg" data-set="sfx"><button data-v="on">On</button><button data-v="off">Off</button></span></div>
     <div id="fsRow"><b>Full screen</b><span class="seg"><button id="fs">Turn on</button></span></div>
   </div>
-  <div class="btns"><button class="go" data-close>Done</button><button class="alt" id="quit" hidden>Leave to title</button></div>
+  <div class="btns"><button class="go" data-close>Done</button><button class="alt" id="toStages" hidden>Change stage</button><button class="alt" id="quit" hidden>Leave to title</button></div>
 </div></section>
 
 <section class="sheet" id="sharing" hidden tabindex="-1" aria-labelledby="shT"><div style="max-width:680px">
