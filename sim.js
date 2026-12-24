@@ -4,12 +4,14 @@
 // Units: metres, tonnes, kilonewtons, seconds.
 
 // Trucks: axles are [distance behind the front axle, load in kN].
-const VAN = { kind: 'van', axles: [[0, 18], [-3.4, 22]] };
-const BOX = { kind: 'box', axles: [[0, 50], [-5.2, 87]] };
-const TANKER = { kind: 'tanker', axles: [[0, 60], [-4.6, 95], [-10.6, 110]] };
-const MINER = { kind: 'miner', axles: [[0, 170], [-5.6, 340]] };
+export const VAN = { kind: 'van', axles: [[0, 18], [-3.4, 22]] };
+export const BOX = { kind: 'box', axles: [[0, 50], [-5.2, 87]] };
+export const TANKER = { kind: 'tanker', axles: [[0, 60], [-4.6, 95], [-10.6, 110]] };
+export const MINER = { kind: 'miner', axles: [[0, 170], [-5.6, 340]] };
 export const TONNES = { van: 4, box: 14, tanker: 27, miner: 52 };
-const convoy = (...list) => list.map(([t, start]) => ({ ...t, start }));
+const KINDS = { van: VAN, box: BOX, tanker: TANKER, miner: MINER };
+// A truck can be written as [VAN, -10] or ['van', -10]: what it is, and where it starts.
+const convoy = (...list) => list.map(([t, start]) => ({ ...(KINDS[t] || t), start }));
 
 // gap: width of the canyon. rise: how much higher the right bank is.
 // deep: anchors below the road on each bank. tower: anchors on rock pillars above the road.
@@ -29,14 +31,16 @@ const RAW = [
     trucks: convoy([BOX, -10], [TANKER, -36], [MINER, -68]), budget: 28000, ranks: [16800, 19000, 21500, 25000] },
 ];
 export const roadY = (x, level) => level.rise * x / level.gap;
-export const LEVELS = RAW.map((l) => {
+// Work out anchors, columns and joints from a short stage description.
+export function makeStage(l) {
   const g = l.gap, h = l.rise, anchors = [[0, 0], [g, h], [0, -l.deep[0]], [g, h - l.deep[1]]], cols = [];
   if (l.pier) anchors.push([l.pier[0], roadY(l.pier[0], l) - l.pier[1]]);
   if (l.tower[0]) anchors.push([-4, l.tower[0]]); if (l.tower[1]) anchors.push([g + 4, h + l.tower[1]]);
   for (let x = 4; x < g; x += 4) cols.push(x);
   const joints = [...anchors]; for (const x of cols) for (const r of l.rows) joints.push([x, roadY(x, l) + r]);
-  return { ...l, anchors, cols, joints, ranks: [...l.ranks, l.budget] };
-});
+  return { ...l, trucks: Array.isArray(l.trucks[0]) ? convoy(...l.trucks) : l.trucks, anchors, cols, joints, ranks: [...l.ranks, l.budget] };
+}
+export const LEVELS = RAW.map(makeStage);
 export const isRoad = (x, y, level) => x >= 0 && x <= level.gap && y === roadY(x, level);
 
 export const MATERIALS = {
@@ -241,4 +245,19 @@ export function judge(design, level, stopOnFail = true) {
   const s = createSim(design, level);
   while (!s.done && !(stopOnFail && s.failAt)) s.advance();
   return { won: s.won, cost: cost(design, level), peak: s.peak, time: s.time, sim: s };
+}
+
+// Is this a bridge someone could really have drawn on this stage? The server asks before it scores one.
+export function legal(design, level) {
+  if (!Array.isArray(design) || !design.length || design.length > 140) return false;
+  const spots = new Set(level.joints.map((j) => key(j[0], j[1]))), seen = new Set();
+  for (const m of design) {
+    if (!Array.isArray(m) || m.length !== 5 || !m.slice(0, 4).every(Number.isFinite)) return false;
+    const [x1, y1, x2, y2, mat] = m, M = typeof mat === 'string' && mat !== 'road' && Object.hasOwn(MATERIALS, mat) ? MATERIALS[mat] : null, a = key(x1, y1), b = key(x2, y2);
+    if (!M || a === b || !spots.has(a) || !spots.has(b) || len(m) > M.max) return false;
+    if (isRoad(x1, y1, level) && isRoad(x2, y2, level)) return false;
+    if (isAnchor(x1, y1, level) && isAnchor(x2, y2, level)) return false;
+    const id = a < b ? a + '|' + b : b + '|' + a; if (seen.has(id)) return false; seen.add(id);
+  }
+  return true;
 }

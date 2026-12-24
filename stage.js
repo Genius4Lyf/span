@@ -111,7 +111,7 @@ export async function createStage(canvas, { small, calm, step, level: first }) {
     const F = (f) => (asp >= 1.5 ? f : clamp(2 * Math.atan(Math.tan(f * rad / 2) * 1.5 / Math.max(asp, 0.62)) / rad, f, 74));
     const g = { shot: view.mode, pos: V(0, 0, 0), look: V(L.gap / 2 - 2 * k32, L.rise * 0.42 - 1.4, 0), fov: 30, ox: 0, oy: 0, dof: 0, k: 1.9 };
     if (view.mode === 'build') {
-      const free = Math.max(120, view.h - view.top - view.bottom), tall2 = L.tower[0] || L.tower[1] ? 23.2 : 21.5, right = L.tower[1] ? 6.5 : 2.5, wide = L.gap + 7.5 + right, s = Math.min(view.w / wide, free / (tall2 + L.rise * 0.9)); g.look.x = (L.gap + right - 6.5) / 2; g.fov = tall ? 38 : 27;
+      const free = Math.max(120, view.h - view.top - view.bottom), tall2 = L.tower[0] || L.tower[1] ? 23.2 : 21.5, right = L.tower[1] ? 6.5 : 2.5, wide = L.gap + 7.5 + right, s = Math.min(view.w / wide, free / (tall2 + Math.abs(L.rise) * 0.95)); g.look.x = (L.gap + right - 6.5) / 2; g.fov = tall ? 38 : 27;
       const d = view.h / (2 * s * Math.tan(g.fov * rad / 2)) + 3; g.pos = orbit(0, 0.035, d, g.look); g.oy = (view.bottom - view.top) / 2; g.k = 2.6; return g;
     }
     if (view.mode === 'title') {

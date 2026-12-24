@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Span bridge game</title>
-<meta name="claude:search" content="Span is a cinematic 3D bridge-building game set in a red rock canyon at golden hour. The player draws timber, steel and cable between dots, then sends three trucks across and tries to spend as little as possible. It has five stages with their own weather and light, a guided first bridge, film-style camera cuts, river reflections, slow-motion collapses, a live strain meter and a soundtrack. Similar to Poly Bridge or Bridge Constructor, made for phone and desktop.">
+<meta name="claude:search" content="Span is a cinematic 3D bridge-building game set in a red rock canyon at golden hour. The player draws timber, steel and cable between dots, then sends three trucks across and tries to spend as little as possible. It has a new daily canyon with a leaderboard for players and companies, five stages with their own weather and light, a guided first bridge, film-style camera cuts, river reflections, slow-motion collapses, a live strain meter and a soundtrack. Similar to Poly Bridge or Bridge Constructor, made for phone and desktop.">
 <meta name="description" content="Three trucks need to cross and the road has nothing under it. Build the cheapest bridge that holds, across five canyons. Free, in your browser, on phone or computer.">
 <!-- Link previews need full addresses. Change these if the game moves to another domain. -->
 <meta property="og:type" content="website">
@@ -59,18 +59,18 @@ body[data-mode=title] .film,body[data-mode=result] .film{height:4vh}body[data-mo
 #title{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;gap:clamp(18px,3.4vh,34px);padding:calc(var(--t) + 4vh) var(--r) calc(var(--b) + 5vh) var(--l);background:linear-gradient(75deg,#160d0acc 0,#160d0a66 34%,transparent 62%);animation:rise 1.4s .3s both cubic-bezier(.2,.7,.2,1)}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 #title .say{font-size:clamp(17px,1.5vw,21px);max-width:25em;color:#fff;text-shadow:0 1px 12px #160d0a}
-#menu{display:grid;justify-items:start;gap:8px}#menu .row{display:flex;flex-wrap:wrap;gap:8px}#menu .go{min-width:270px}
+#menu{display:grid;justify-items:start;gap:8px}#menu .row{display:flex;flex-wrap:wrap;gap:8px}#menu .go{min-width:320px}#mDaily{min-width:320px;min-height:54px;font-size:22px;border-left:5px solid var(--hot);text-align:left}
 #mine{color:var(--soft);font-weight:600;min-height:1.4em}#mine b{color:#fff}
 #corner{position:absolute;top:calc(var(--t) + 4vh);right:var(--r);display:flex;gap:8px}
 claude-share{--claude-color:#f6f1e7;--claude-background:#160d0ab8;--claude-radius:0px;--claude-height:44px;--claude-font-family:Barlow,Arial,sans-serif}
-@media(max-width:700px){#title{background:linear-gradient(0deg,#160d0ae6 0,#160d0a99 38%,transparent 68%)}#menu,#menu .go{width:100%}#menu .row{width:100%}#menu .row .alt{flex:1;text-align:center}#title .go{text-align:left}}
+@media(max-width:700px){#title{background:linear-gradient(0deg,#160d0ae6 0,#160d0a99 38%,transparent 68%)}#menu,#menu .go,#mDaily{width:100%}#menu .row{display:grid;grid-template-columns:1fr 1fr}#menu .row{width:100%}#menu .row .alt{flex:1;text-align:center}#title .go{text-align:left}}
 @media(max-height:480px){#title{gap:12px}.logo{width:min(44vw,300px)}}
 </style>
 <section id="title" hidden aria-label="Title screen">
   <div id="corner"><claude-share></claude-share></div>
   <h1><svg class="logo" role="img" aria-label="Span"><use href="#mark"/></svg></h1>
   <p class="say">Three trucks need to cross. The road has nothing under it. Build the cheapest bridge that holds.</p>
-  <div id="menu"><button class="go" id="play">Start building</button><div class="row"><button class="alt" id="mStages">Stages</button><button class="alt" id="mHow">How to play</button><button class="alt" id="mSet">Settings</button></div></div>
+  <div id="menu"><button class="go" id="play">Start building</button><button class="alt" id="mDaily">Today’s canyon</button><div class="row"><button class="alt" id="mStages">Stages</button><button class="alt" id="mBoard">Leaderboard</button><button class="alt" id="mHow">How to play</button><button class="alt" id="mSet">Settings</button></div></div>
   <p id="mine"></p>
 </section>
 
@@ -149,7 +149,7 @@ body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top
 <style>
 #result{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:calc(4vh + 16px) var(--r) calc(4vh + var(--b)) var(--l);background:linear-gradient(75deg,#160d0ae0 0,#160d0a80 36%,transparent 64%);overflow:auto}
 #result>*{max-width:540px;animation:rise .8s both cubic-bezier(.2,.7,.2,1)}#result>:nth-child(2){animation-delay:.18s}#result>:nth-child(3){animation-delay:.36s}#result>:nth-child(4){animation-delay:.7s}#result>:nth-child(5){animation-delay:.9s}
-#result h2{margin-top:auto}#rText{font-size:18px}
+#place{font:700 24px/1.15 var(--head)}#result h2{margin-top:auto}#rText{font-size:18px}
 #rCost{font:800 clamp(64px,9vw,120px)/.8 var(--head);font-variant-numeric:tabular-nums}
 #rank{display:grid;gap:7px}#rank b{font:700 32px/1 var(--head)}#pips{display:flex;gap:5px;max-width:360px}#pips i{height:7px;flex:1;background:#ffffff38}#pips i.on{background:var(--hot)}#rank span{color:var(--soft);font-weight:600}
 .btns{display:flex;flex-wrap:wrap;gap:8px}.btns .alt{min-height:58px}
@@ -160,6 +160,7 @@ body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top
   <h2 id="rTitle"></h2><p id="rText"></p>
   <div id="rCost"></div>
   <div id="rank"><b id="rName"></b><div id="pips"></div><span id="rNext"></span></div>
+  <p id="place" hidden></p>
   <div class="btns"><button class="go" id="next" hidden></button><button class="go" id="again"></button><button class="alt" id="replay">Watch again</button><button class="alt" id="share">Share</button></div>
 </section>
 
@@ -173,6 +174,11 @@ body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top
 .stage::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 30%,#160d0af2 82%)}.stage span{position:relative;z-index:2;display:grid;gap:4px;padding:16px;width:100%}.stage b{font:800 clamp(26px,2.3vw,34px)/.98 var(--head)}.stage small{font-size:15px;line-height:1.3;color:var(--soft)}.stage em{font-style:normal;font-weight:700;font-size:15px}
 .stage:disabled{cursor:default}.stage:disabled img{filter:grayscale(1) brightness(.42)}.pips{display:flex;gap:3px}.pips u{height:5px;flex:1;background:#ffffff38}.pips .on{background:var(--hot)}
 @media(max-width:900px){#cards{grid-template-columns:minmax(0,1fr)}.stage{aspect-ratio:auto;min-height:148px}.stage::before{background:linear-gradient(75deg,#160d0ae6 20%,#160d0a55 75%)}.stage img{object-position:50% 45%}}
+#dCard{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#ffffff14;border-left:5px solid var(--hot);padding:14px 18px;width:100%}#dCard:hover{background:#ffffff24}#dCard b{display:block;font:700 26px/1.05 var(--head)}#dCard i{font-style:normal}#dCard small{font-size:16px;color:var(--soft)}#dCard strong{font:700 24px/1 var(--head);color:#ff8a66}
+#board>div{max-width:760px}#bList ol{list-style:none;display:grid;gap:2px}#bList{min-height:120px;max-height:min(46vh,520px);overflow:auto}#bList p{background:#ffffff14;padding:16px 18px}
+#bList li{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:10px;align-items:center;background:#ffffff14;padding:9px 16px 9px 12px}#bList li.me{background:var(--paper);color:var(--ink)}#bList li b{font:700 24px/1 var(--head);text-align:center}#bList li span{font-weight:600;overflow-wrap:anywhere}#bList li small{display:block;font-size:14px;font-weight:500;color:var(--soft)}#bList li.me small{color:#5b4a40}#bList li em{font:700 24px/1 var(--head);font-variant-numeric:tabular-nums}
+#bJoin,#bKey{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;align-items:end}#bJoin label,#bKey label{display:grid;gap:4px;font-weight:600;font-size:15px}input{font:500 17px Barlow,Arial,sans-serif;color:var(--ink);background:var(--paper);border:0;border-radius:0;min-height:50px;padding:0 14px;width:100%;-webkit-user-select:text;user-select:text}#bJoin .btns,#bJoin p{grid-column:1/-1}#bJoin p,#bNote{color:var(--soft);font-size:15px}
+#bMe{display:grid;gap:4px;background:#ffffff14;border-left:5px solid var(--hot);padding:14px 18px}#meName{font:700 26px/1.05 var(--head)}.links{display:flex;flex-wrap:wrap;gap:4px 18px}.links button{font-weight:600;text-decoration:underline;text-underline-offset:4px;min-height:44px}#bSay{font-weight:600;color:#ffb59c;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}#bSay:empty{display:none}
 .sheet{position:fixed;inset:0;z-index:10;background:#160d0ad9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);overflow:auto;display:grid;padding:var(--t) var(--r) var(--b) var(--l)}
 .sheet>div{margin:auto;width:min(860px,100%);display:grid;gap:clamp(16px,3vh,28px);animation:rise .4s both}
 .sheet h2{font-size:clamp(44px,6vw,76px)}
@@ -199,8 +205,28 @@ body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top
 
 <section class="sheet" id="stages" hidden tabindex="-1" aria-labelledby="stT"><div>
   <h2 id="stT">Stages</h2>
+  <button id="dCard"><span><b>Today’s canyon: <i id="dName"></i></b><small id="dText"></small></span><strong>Play</strong></button>
   <div id="cards"></div>
   <div class="btns"><button class="alt" data-close>Close</button></div>
+</div></section>
+
+<section class="sheet" id="board" hidden tabindex="-1" aria-labelledby="bT"><div>
+  <h2 id="bT">Leaderboard</h2>
+  <p id="bLead" class="lead"></p>
+  <div class="seg" role="group" aria-label="Which board"><button data-tab="today">Today</button><button data-tab="companies">Companies</button><button data-tab="yesterday">Yesterday</button></div>
+  <p id="bWin" hidden></p>
+  <div id="bList" aria-live="polite"></div>
+  <p id="bNote" hidden>A company’s score is the average of its three cheapest bridges today. Three people make a team.</p>
+  <div id="bMe" hidden><span id="meName"></span><span id="mePlace"></span><div class="links"><button id="meEdit">Change name or company</button><button id="meKey">Use on another device</button><button id="meLeave">Leave the board</button></div></div>
+  <form id="bJoin" hidden autocomplete="off">
+    <label for="jName">Your name on the board<input id="jName" maxlength="24" required></label>
+    <label for="jCompany">Company or school, if you like<input id="jCompany" maxlength="32" list="companies"></label><datalist id="companies"></datalist>
+    <p>No email or password. Your name, company and prices will be public.</p>
+    <div class="btns"><button class="go" id="jGo">Join the board</button><button class="alt" id="jCancel" type="button">Cancel</button><button class="alt" id="jHave" type="button">I have a player key</button></div>
+  </form>
+  <form id="bKey" hidden autocomplete="off"><label for="kIn">Player key from your other device<input id="kIn" required></label><button class="alt">Use this key</button></form>
+  <p id="bSay" role="status"></p>
+  <div class="btns"><button class="go" id="bPlay">Play today’s canyon</button><button class="alt" data-close>Close</button></div>
 </div></section>
 
 <section class="sheet" id="settings" hidden tabindex="-1" aria-labelledby="sT"><div>
@@ -212,7 +238,7 @@ body[data-mode=test] .here h2{display:none}body[data-mode=test] #hud{padding-top
     <div><b>Sound effects</b><span class="seg" data-set="sfx"><button data-v="on">On</button><button data-v="off">Off</button></span></div>
     <div id="fsRow"><b>Full screen</b><span class="seg"><button id="fs">Turn on</button></span></div>
   </div>
-  <div class="btns"><button class="go" data-close>Done</button><button class="alt" id="toStages" hidden>Change stage</button><button class="alt" id="quit" hidden>Leave to title</button></div>
+  <div class="btns"><button class="go" data-close>Done</button><button class="alt" id="toStages" hidden>Change stage</button><button class="alt" id="toBoard" hidden>Leaderboard</button><button class="alt" id="quit" hidden>Leave to title</button></div>
 </div></section>
 
 <section class="sheet" id="sharing" hidden tabindex="-1" aria-labelledby="shT"><div style="max-width:680px">
